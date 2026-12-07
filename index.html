@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8장 선별 · Today's Check Point</title>
+<style>
+  :root{--navy:#1F3A68;--blue:#2E6FB7;--ok:#1F8A80;--bad:#C8463D;--bg:#F3F6FA;--ink:#22303F;--sub:#5B6575}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--navy);color:#fff;padding:22px 20px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:6px 0 0;font-size:14px;opacity:.85}
+  main{max-width:720px;margin:0 auto;padding:18px 16px 40px}
+  .bar{height:8px;background:#DCE3EC;border-radius:4px;overflow:hidden;margin-bottom:14px}
+  .bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+  .card{background:#fff;border:1px solid #D5DCE6;border-radius:14px;padding:20px}
+  .num{font-size:13px;color:var(--blue);font-weight:700}
+  .q{font-size:18px;font-weight:700;margin:6px 0 16px;line-height:1.5}
+  button.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:13px 14px;border:1.5px solid #C9D3E1;border-radius:10px;background:#fff;font-size:15px;color:var(--ink);cursor:pointer}
+  button.opt:hover:not(:disabled){border-color:var(--blue)}
+  button.opt.correct{border-color:var(--ok);background:#E8F5F2}
+  button.opt.wrong{border-color:var(--bad);background:#FBECEB}
+  .exp{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:#F7F9FC;font-size:14px;line-height:1.6;color:var(--sub)}
+  .exp b{color:var(--ink)}
+  .next{display:none;margin-top:16px;width:100%;padding:13px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+  .result{text-align:center}
+  .result .score{font-size:44px;font-weight:800;color:var(--navy);margin:10px 0}
+  .result ul{text-align:left;font-size:14px;line-height:1.7;color:var(--sub);padding-left:20px}
+  footer{text-align:center;font-size:12px;color:#8A94A6;margin-top:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>수확후가공공정 · 8장 선별</h1>
+  <p>Today's Check Point · 8문항</p>
+</header>
+<main>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="card" id="card"></div>
+  <footer>오늘 강의 내용 확인용 퀴즈입니다. 점수는 저장되지 않습니다.</footer>
+</main>
+<script>
+const Q=[
+ {q:"수확물에서 크기·무게·색에 따라 품질별로 나누는 작업은?",o:["정선 (Cleaning)","선별 (Sorting · Grading)","예비선별","세척"],a:1,e:"<b>정선</b>은 이물질을 빼내는 작업, <b>선별</b>은 주원료를 품질별로 나누는 작업입니다."},
+ {q:"주원료와 이물질의 선별인자 분포가 완전히 겹칠 때 분리가능지수 λ는?",o:["λ = 0 → 선별 불가능","λ = 1 → 선별 용이","λ > 1 → 선별 용이","λ와 무관하다"],a:0,e:"λ = 1 − Δ/Δ₀ 입니다. 완전히 겹치면 Δ = Δ₀ 이므로 <b>λ = 0</b>, 선별이 불가능합니다."},
+ {q:"폭(스크린)으로 먼저 선별하고 길이(홈 선별기)로 나중에 선별하는 이유는?",o:["홈 선별기가 더 정밀해서 먼저 쓰면 안 되기 때문","스크린 선별기의 시간당 선별능률이 훨씬 높기 때문","길이는 측정할 수 없기 때문","스크린은 이물질만 제거하기 때문"],a:1,e:"교재는 홈선별기가 스크린선별기보다 <b>시간당 선별능률이 훨씬 떨어진다</b>고 설명합니다. 그래서 능률이 높은 스크린을 먼저 씁니다."},
+ {q:"홈 선별기에서 운동지수 K = 1일 때의 회전수(임계회전수)보다 빠르게 돌리면?",o:["선별 효율이 높아진다","곡립이 원심력으로 벽에 붙어 홈에서 떨어지지 않는다","긴 곡립만 홈에 들어간다","원통이 멈춘다"],a:1,e:"K = 원심력/자중 입니다. K ≥ 1 이면 곡립이 홈에서 이탈하지 않아 <b>선별이 되지 않습니다</b>. 운전은 임계회전수 n<sub>c</sub> 미만으로 합니다."},
+ {q:"기류 선별기의 적정 풍속 V는? (V<sub>b</sub>: 주종 곡물, V<sub>f</sub>: 이물질의 종말속도)",o:["V = V<sub>b</sub> + V<sub>f</sub>","V = (V<sub>b</sub> − V<sub>f</sub>)/2","V = √(V<sub>b</sub> · V<sub>f</sub>)","V = V<sub>b</sub> × V<sub>f</sub>"],a:2,e:"적정 풍속은 두 종말속도의 <b>기하평균</b>입니다. V<sub>f</sub> &lt; V &lt; V<sub>b</sub> 이면 가벼운 이물만 날아갑니다."},
+ {q:"비중 선별기(그래비티 테이블)가 필요한 경우는?",o:["크기가 크게 다를 때","길이만 다를 때","크기·모양은 비슷하고 비중만 다를 때","색깔만 다를 때"],a:2,e:"크기와 모양이 비슷하면 스크린으로 나눌 수 없습니다. 이때 <b>비중</b>을 선별인자로 쓰고, 상승기류와 요동으로 층화시켜 분리합니다."},
+ {q:"전자식 중량 선별기에서 시프트 메모리 알고리즘의 역할은?",o:["과실의 무게를 측정한다","측정한 등급을 접시와 함께 이동시켜 해당 위치에서 배출한다","과실을 한 줄로 정렬한다","과실을 세척한다"],a:1,e:"무게는 한 곳에서 재고 배출은 다른 곳에서 합니다. 그래서 등급을 <b>접시와 함께 한 칸씩 옮기다가</b> 설정 등급과 일치하는 번지에서 솔레노이드를 작동시킵니다."},
+ {q:"과실의 당도처럼 '속(내부품질)'을 깨지 않고 판정하는 기술은?",o:["저울식 중량 선별기","롤러 크기 선별기","근적외선(NIR) 분광","원통형 스크린"],a:2,e:"수분·당·산이 특정 파장을 흡수하는 성질을 이용한 <b>근적외선 분광</b>으로 내부품질을 비파괴로 측정합니다. 겉(외관)은 기계시각이 담당합니다."}
+];
+let i=0,score=0,wrong=[];
+const card=document.getElementById('card'),bar=document.getElementById('bar');
+function show(){
+  bar.style.width=(i/Q.length*100)+'%';
+  if(i>=Q.length) return result();
+  const x=Q[i];
+  card.innerHTML=`<div class="num">Q${i+1} / ${Q.length}</div><div class="q">${x.q}</div>`+
+    x.o.map((t,k)=>`<button class="opt" data-k="${k}">${String.fromCharCode(9312+k)} ${t}</button>`).join('')+
+    `<div class="exp" id="exp"></div><button class="next" id="nx">${i<Q.length-1?'다음 문제':'결과 보기'}</button>`;
+  card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+}
+function pick(k){
+  const x=Q[i],bs=card.querySelectorAll('.opt');
+  bs.forEach(b=>b.disabled=true);
+  bs[x.a].classList.add('correct');
+  if(k===x.a) score++; else {bs[k].classList.add('wrong'); wrong.push(i+1);}
+  const ex=document.getElementById('exp'); ex.innerHTML=(k===x.a?'<b>정답입니다.</b> ':'<b>다시 확인해 보세요.</b> ')+x.e; ex.style.display='block';
+  const nx=document.getElementById('nx'); nx.style.display='block'; nx.onclick=()=>{i++;show();};
+}
+function result(){
+  bar.style.width='100%';
+  card.innerHTML=`<div class="result"><div class="num">결과</div><div class="score">${score} / ${Q.length}</div>
+  <p>${score===Q.length?'모두 맞혔습니다!':'틀린 문항: Q'+wrong.join(', Q')}</p>
+  <ul><li>선별 원리: 선별인자 · 분리가능지수 λ</li><li>곡물: 스크린 · 홈 · 기류 · 비중</li><li>청과물: 크기 · 중량 · 시프트 메모리</li><li>심화: 기계시각(겉) · 근적외선(속)</li></ul>
+  <button class="next" style="display:block" onclick="i=0;score=0;wrong=[];show()">다시 풀기</button></div>`;
+}
+show();
+</script>
+</body>
+</html>
